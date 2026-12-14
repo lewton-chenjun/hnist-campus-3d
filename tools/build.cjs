@@ -3,7 +3,34 @@ const fs = require('node:fs'),
 process.chdir(path.resolve(__dirname, '..'));
 const read = (p) => fs.readFileSync('src/' + p, 'utf8').replace(/^\uFEFF/, '');
 const media = {};
-for (const f of fs.readdirSync('src/data').filter((n) => n.endsWith('.webp')))
+const view = JSON.parse(read('data/display.json'));
+if ('red' in view || 'area' in view || !view.buildings.every((b) => ['', 'mainHall', 'foyer'].includes(b[1])))
+  throw Error('Only the simplified display model is supported.');
+const photos = [
+  '181.webp',
+  '183.webp',
+  '184.webp',
+  '188.webp',
+  '190.webp',
+  '193.webp',
+  '197.webp',
+  '198.webp',
+  '199.webp',
+  '200.webp',
+  'bridge.webp',
+  'corner.webp',
+  'ground.webp',
+  'lotus.webp',
+  'nine.webp',
+  'north.webp',
+  'snow.webp',
+  'sports.webp',
+  'stage.webp',
+  'swim.webp',
+  'teaching.webp',
+  'yifu.webp',
+];
+for (const f of photos)
   media[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync('src/data/' + f).toString('base64');
 const licenses = ['THREE', 'REFERENCE']
   .map((n) => '/*\n' + read('vendor/' + n + '-LICENSE.txt') + '\n*/')

@@ -917,6 +917,10 @@ function labPanelWidth() {
 }
 function siteView(id, card = false) {
   const narrow = camera.aspect < 0.8;
+  if (/^s2[1-3]$/.test(id)) {
+    const p=catalog[id], zoom=Math.max(1,1.37/camera.aspect);
+    return [p.x-16*zoom,ground(p.x,p.z)+31*zoom,p.z-75*zoom,p.x,ground(p.x,p.z)+11,p.z];
+  }
   const custom = specialView(id);
   if (custom) {
     const aspect = (innerWidth - (card ? labPanelWidth() : 0)) / innerHeight;
@@ -1104,7 +1108,7 @@ function navigation() {
 function routeInfo() {
   let { length } = route;
   $('#summary').innerHTML =
-    `<div class="routeInfo"><strong>${length > 999 ? (length / 1000).toFixed(2) + ' 公里' : Math.round(length) + ' 米'}</strong>　约 ${Math.max(1, Math.ceil(length / 75))} 分钟</div><div class="actions"><button class="secondary" id="startWalk">${icon('walk')} 从起点步行</button></div>`;
+    `<p class="sub">模拟路线，仅供云逛，请勿用于实地导航。</p><div class="routeInfo"><strong>${length > 999 ? (length / 1000).toFixed(2) + ' 公里' : Math.round(length) + ' 米'}</strong>　约 ${Math.max(1, Math.ceil(length / 75))} 分钟</div><div class="actions"><button class="secondary" id="startWalk">${icon('walk')} 从起点步行</button></div>`;
   $('#startWalk').onclick = () => setMode('walk');
 }
 function drawRoute() {
@@ -1230,8 +1234,16 @@ function startTour() {
   tourStep(1);
 }
 function info() {
+  const localFile=location.protocol==='file:';
+  const base=localFile?'https://lewton-chenjun.github.io/hnist-campus-3d/':'./';
+  const downloads=`<section class="offlineChoices"><h3>离线漫游</h3>
+  <div class="downloadRow">
+  <a id="singleDownload" download="HNIST.html" href="${localFile?location.href.split(/[?#]/)[0]:base+'index.html'}"><strong>单文件离线版 ↓</strong><small>HTML · 约 9 MB</small></a>
+  <a id="fullDownload" download="HNIST-offline.zip" href="${base}HNIST-offline.zip"><strong>完整离线版 ↓</strong><small>ZIP · 解压后打开</small></a>
+  </div>
+  <p>单文件可直接打开，两版均支持离线漫游、取景和实景照片。完整版另含源码、素材和使用说明。720 云全景与 GitHub 反馈需要联网。</p></section>`;
   modal.className = '';
-  modal.innerHTML = `<div class="title"><span>湖南理工大学 · 三维校园</span><button aria-label="关闭" class="close">${icon('close')}</button></div><h3>关于这个项目（说明）</h3><p>本项目是作者测试新模型一句话生成出来的业余小作品，用来打发额度、纯属图一乐。场景与代码主要由 GPT 基于公开地图和网络资料生成。所参考的街景、平面图及公开照片大多年代较早，可能与校区如今的实际建筑外观存在出入。此外，模型中仍难免存在部分穿模 Bug、细节偏差或缺少一手实景核实的地方，仅供线上云逛娱乐，请勿作为精确测绘或实地导航依据。</p><h3>欢迎纠错</h3><p>如果你也是湖理校友或在校生，逛的时候发现了明显的穿模、漏楼，或者手头有 <a href="https://github.com/lewton-chenjun/hnist-campus-3d/blob/main/docs/views.md" target="_blank" rel="noopener noreferrer">待补机位 ↗</a> 的近照，欢迎直接 <a href="https://github.com/lewton-chenjun/hnist-campus-3d/issues/new?template=correction.yml" target="_blank" rel="noopener noreferrer">提交校对 Issue ↗</a> 反馈（等下次测试中转站时继续处理）。</p><h3>视角与移动</h3><p>拖动旋转，右键拖动平移，滚轮或双指缩放。点击建筑或标签查看地点。点击左下角地图定位，用校区菜单切换全校、南院、东院和北院。</p><p>按 / 搜索，WASD 或方向键移动，Shift 加速。飞行时按空格上升、C 下降。触摸屏使用摇杆移动。Esc 关闭面板或退出漫游，H 回到南院。</p><h3>天气与取景</h3><p>右上角的天气菜单可选择时段、雨天、大风、湖雾，或暂停行人、车辆与天气动画。冬季有积雪，选雨天可将飘雪切换为降雨。进入取景后可更换机位、画幅、视角和季节，点击拍照保存无界面的 PNG。按 Esc 退出取景。</p><h3>实景参考</h3><button class="secondary" id="snowRef">查看校园雪景实拍</button><p>覆盖南院、东院和北院部分区域，供校园展示和虚拟漫游使用。</p><ul>${views
+  modal.innerHTML = `<div class="title"><span>湖南理工大学 · 三维校园</span><button aria-label="关闭" class="close">${icon('close')}</button></div>${downloads}<h3>关于这个项目（说明）</h3><p>本项目是作者测试新模型一句话生成出来的业余小作品，用来打发额度、纯属图一乐。场景与代码主要由 GPT 基于公开地图和网络资料生成。所参考的街景、平面图及公开照片大多年代较早，可能与校区如今的实际建筑外观存在出入。此外，模型中仍难免存在部分穿模 Bug、细节偏差或缺少一手实景核实的地方，仅供线上云逛娱乐，请勿作为精确测绘或实地导航依据。</p><h3>欢迎纠错</h3><p>如果你也是湖理校友或在校生，逛的时候发现了明显的穿模、漏楼，或者手头有 <a href="https://github.com/lewton-chenjun/hnist-campus-3d/blob/main/docs/views.md" target="_blank" rel="noopener noreferrer">待补机位 ↗</a> 的近照，欢迎直接 <a href="https://github.com/lewton-chenjun/hnist-campus-3d/issues/new?template=correction.yml" target="_blank" rel="noopener noreferrer">提交校对 Issue ↗</a> 反馈（等下次测试中转站时继续处理）。</p><h3>视角与移动</h3><p>拖动旋转，右键拖动平移，滚轮或双指缩放。点击建筑或标签查看地点。点击左下角地图定位，用校区菜单切换全校、南院、东院和北院。</p><p>按 / 搜索，WASD 或方向键移动，Shift 加速。飞行时按空格上升、C 下降。触摸屏使用摇杆移动。Esc 关闭面板或退出漫游，H 回到南院。</p><h3>天气与取景</h3><p>右上角的天气菜单可选择时段、雨天、大风、湖雾，或暂停行人、车辆与天气动画。冬季有积雪，选雨天可将飘雪切换为降雨。进入取景后可更换机位、画幅、视角和季节，点击拍照保存无界面的 PNG。按 Esc 退出取景。</p><h3>实景参考</h3><button class="secondary" id="snowRef">查看校园雪景实拍</button><p>覆盖南院、东院和北院部分区域，供校园展示和虚拟漫游使用。</p><ul>${views
     .slice(1)
     .map(
       (v, i) =>
@@ -1241,6 +1253,7 @@ function info() {
       '',
     )}</ul><p class="sub">Three.js r160 · 交互参考 <a target="_blank" rel="noopener noreferrer" href="https://github.com/zhangdedao/bjut-pingleyuan-3d">bjut-pingleyuan-3d ↗</a></p><div class="actions"><button class="secondary" id="gallery">查看航拍</button><button class="primary" id="ownView">保存取景链接</button></div>`;
   modal.showModal();
+  modal.scrollTop=0;
   modal.querySelector('.close').onclick = () => modal.close();
   $('#gallery').onclick = () => photo(190);
   $('#ownView').onclick = () => copyView($('#ownView'));
@@ -1467,7 +1480,7 @@ $('#screen').onclick = async () => {
   }
 };
 $('#shot').onclick = () => saveImage(false);
-$('#help').onclick = info;
+$('#aboutCampus').onclick = $('#help').onclick = info;
 $('#search').onclick = () => {
   query = '';
   filter = '全部';
@@ -1513,3 +1526,5 @@ modal.onclick = (e) => {
   )
     modal.close();
 };
+
+if(new URLSearchParams(location.search).get('downloads')==='1')info();

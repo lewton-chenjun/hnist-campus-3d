@@ -1216,3 +1216,22 @@ body.framing > :is(#pins, header, .tools, #panel, #inset, .center, #right, #stic
     padding: 4px 2px;
   }
 }
+
+/* Keep the download entry reachable even when the small-screen help control is hidden. */
+#aboutCampus{position:fixed;left:var(--gap);top:calc(var(--gap) + 71px);display:flex;align-items:center;
+gap:5px;border-radius:20px;min-height:32px;padding:5px 13px;color:var(--green);font-size:12px;z-index:3}
+#aboutCampus span{margin-left:-5px}
+body:is(.framing,.first,.panel) #aboutCampus{display:none}
+#modal:not(.photoView){width:min(580px,94vw);line-height:1.75}
+#modal:not(.photoView) p{margin:5px 0 9px}
+#modal a{color:var(--green);text-underline-offset:3px}
+#modal .offlineChoices{margin-top:15px;background:#edf6f1;padding:13px 15px 10px;border-radius:14px}
+#modal .offlineChoices h3{margin:0 0 8px;color:#164b40}
+#modal .offlineChoices p{font-size:12px;color:#46605b;margin:9px 0 0}
+.downloadRow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.downloadRow a{background:#fff;text-decoration:none;padding:10px 12px;border:1px solid #d2e4da;border-radius:10px;display:grid;gap:3px}
+.downloadRow a:hover,.downloadRow a:focus-visible{border-color:var(--green);box-shadow:0 2px 6px #16574024}
+.downloadRow strong{font-size:14px}
+@media(max-width:760px){#aboutCampus{top:calc(var(--gap) + 55px);min-height:31px;padding:5px 10px}#aboutCampus span{display:none}
+#modal:not(.photoView){padding:15px}#modal .offlineChoices{padding:10px}.downloadRow{gap:6px}.downloadRow strong{font-size:13px}.downloadRow small{font-size:11px}.downloadRow a{padding:8px 6px}}
+@media(max-height:400px){#aboutCampus{display:none}}

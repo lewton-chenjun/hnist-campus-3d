@@ -88,6 +88,63 @@ function buildPrecincts() {
       ],
     );
   }
+  // The entrance faces the approach from the south. The lift core is part of the footprint.
+  for (const p of D.places.filter((p) => /^s2[1-3]$/.test(p.id))) {
+    const { x, z, id } = p,
+      a = 0.061,
+      xy = local(x, z, a),
+      base = ground(x, z),
+      B = blockAt(x, z, a, base);
+    const panel = (text, u, v, y, w, h) => {
+      const right = xy(u + w / 2, v),
+        left = xy(u - w / 2, v);
+      board(id, text, at(right, base + y), at(left, base + y), h, '#144e55', '#ffefd2');
+    };
+    B('#f1ece2', 0, 10.75, -10.65, 6.34, 22.3, 3.54);
+    B('#526678', 0, 22, -10.7, 6.74, 0.33, 3.98);
+    B('#4d6270', 0, 11, -12.46, 4.52, 21, 0.14);
+    for (const dir of [-1, 1]) {
+      B('#d4cbb8', dir * 2.7, 11, -12.61, 0.64, 22, 0.48);
+      B('#6f8a91', dir * 0.46, 1.58, -12.65, 0.89, 2.95, 0.16);
+      B('#c5d4d1', dir * 0.46, 1.68, -12.747, 0.51, 1.18, 0.05);
+      B('#f5eddf', dir * 14.75, 10, 0, 1.03, 20.2, 18.42);
+      B('#f0eadc', dir * 29.57, 10, 0, 0.93, 20.35, 18.42);
+      for (let j = 0; j < 6; j++) {
+        B('#e0dbcc', dir * 16.64, 3.31 + j * 3.25, -9.17, 26.8, 0.21, 0.56);
+        B('#e0dbcc', dir * 16.64, 3.31 + j * 3.25, 9.17, 26.8, 0.21, 0.56);
+      }
+    }
+    for (let i = 1; i < 6; i++) {
+      const y = 3.25 * i + 0.36;
+      B('#7ba2ad', 0, y + 1.6, -12.56, 4.04, 2.43, 0.08);
+      for (let k = -1; k <= 1; k++) B('#ccbfa7', k * 1.04, y + 1.6, -12.62, 0.085, 2.49, 0.082);
+      B('#f0ece1', 0, y + 0.04, -12.62, 4.57, 0.32, 0.28);
+    }
+    B('#394f55', 0, 3.38, -13.15, 7.36, 0.27, 2.78);
+    B('#e4dfcf', 0, 3.59, -13.15, 7.42, 0.15, 2.86);
+    const rise = base - ground(...xy(0, -16)) - 0.064;
+    B('#ede6d7', 0, -0.09 - rise / 2, -14.28, 7.6, 0.32, 4.06, plain, -Math.atan(rise / 4.06));
+    panel(p.name, 0, -14.63, 3.07, 5.1, 0.94);
+    panel('电梯', 1.67, -12.68, 1.63, 0.88, 0.51);
+    panel(id.slice(1), 0, -12.71, 19.05, 2.45, 2.3);
+    const line = D.roads.find(
+      ([w, pts]) => w === 3.2 && pts.length === 5 && Math.abs(pts[2][1] - z + 16) < 0.3,
+    );
+    const path = line[1];
+    // Walkway ribbon samples the same terrain as the walking camera.
+    for (let i = 1; i < path.length; i++) {
+      const [x0, z0] = path[i - 1],
+        [x1, z1] = path[i],
+        N = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2);
+      const q = (j, s) => {
+        const x = x0 + ((x1 - x0) * j) / N,
+          z = z0 + ((z1 - z0) * j) / N + s;
+        return [x, ground(x, z) + 0.12, z];
+      };
+      for (let j = 0; j < N; j++)
+        surface(id, '#d7cdb8', [q(j, -1.62), q(j, 1.62), q(j + 1, 1.62), q(j + 1, -1.62)]);
+    }
+  }
   // Each bent roof ridge shares the footprint's mitres so no end tile protrudes through its neighbour.
   function ridge(id, p, y) {
     const center = D.site.wings[id];
@@ -444,9 +501,9 @@ function buildPrecincts() {
       F('#b9bcb7', side * 18.92, -3.24, 0, 1.6, 6.32, 9.4);
       for (let k = 0; k < 14; k++) F('#969fa1', side * 18.08, -6.05 + k * 0.39, 0, 0.1, 0.043, 9.32);
       const v = side * 7.97;
-      F('#d5d0c5',0,.054,side*5.74,48,.16,4.55);
-      for (let i=-21; i<=21; i+=2) F('#f2f3ef',i,.52,side*3.54,.08,.86,.11);
-      for (const h of [.38,.95]) F('#e9eeee',0,h,side*3.54,42,.065,.074);
+      F('#d5d0c5', 0, 0.054, side * 5.74, 48, 0.16, 4.55);
+      for (let i = -21; i <= 21; i += 2) F('#f2f3ef', i, 0.52, side * 3.54, 0.08, 0.86, 0.11);
+      for (const h of [0.38, 0.95]) F('#e9eeee', 0, h, side * 3.54, 42, 0.065, 0.074);
       F('#e1ddcd', 0, 0.088, side * 3.29, 47.7, 0.13, 0.89);
       F('#9ea6a4', 0, -1.68, side * 4.21, 36.65, 0.11, 0.15);
       F('#b9c1c0', 0, 0.16, side * 4.15, 36.65, 0.1, 0.16);
@@ -479,125 +536,179 @@ function buildPrecincts() {
       g = local(gx, gz, ga);
     // Historical building record: 13.50 m high, 8 / 3.5 m clear openings.
     // Successively wider apertures form the stepped stone reveals on both faces.
-    for (const v of [0,-8.55,8.55]) {
-      const top = v ? 10.42 : 13.5, clear = v ? 7.63 : 10.31, radius = v ? 1.75 : 4;
-      const ring = (u,depth,i,col) => {
-        const opening = radius + i*.245, lintel = clear + i*.29;
-        for (const s of [-1,1]) {
+    for (const v of [0, -8.55, 8.55]) {
+      const top = v ? 10.42 : 13.5,
+        clear = v ? 7.63 : 10.31,
+        radius = v ? 1.75 : 4;
+      const ring = (u, depth, i, col) => {
+        const opening = radius + i * 0.245,
+          lintel = clear + i * 0.29;
+        for (const s of [-1, 1]) {
           const limit = v ? (s * v < 0 ? 2.92 : 4.45) : 5.63;
-          G(col, u, lintel/2-.12, v+s*(opening+limit)/2,depth,lintel+.24,limit-opening);
+          G(col, u, lintel / 2 - 0.12, v + (s * (opening + limit)) / 2, depth, lintel + 0.24, limit - opening);
         }
-        const offset = v ? Math.sign(v)*.765 : 0, width = v ? 7.37 : 11.26;
-        G(col,u,(top+lintel)/2,v+offset,depth,top-lintel,width);
+        const offset = v ? Math.sign(v) * 0.765 : 0,
+          width = v ? 7.37 : 11.26;
+        G(col, u, (top + lintel) / 2, v + offset, depth, top - lintel, width);
       };
-      ring(0,2.82,0,'#a79a87');
-      for (const s of [-1,1]) {
-        for (let i=1;i<=3;i++) ring(s*(1.295+.23*i),.23,i,['','#baaa92','#cbbfa9','#d3c6b1'][i]);
-        const q=(dv,h)=>at(g(2.108*s,v+dv),deck+h);
-        for (const side of [-1,1]) {
-          const end = v ? (v*side<0 ? 2.91 : 4.43) : 5.62;
-          for(let y=.6;y<clear+.86;y+=.69) span(q(side*(radius+.74),y),q(side*end,y),'#a49984',.019);
+      ring(0, 2.82, 0, '#a79a87');
+      for (const s of [-1, 1]) {
+        for (let i = 1; i <= 3; i++)
+          ring(s * (1.295 + 0.23 * i), 0.23, i, ['', '#baaa92', '#cbbfa9', '#d3c6b1'][i]);
+        const q = (dv, h) => at(g(2.108 * s, v + dv), deck + h);
+        for (const side of [-1, 1]) {
+          const end = v ? (v * side < 0 ? 2.91 : 4.43) : 5.62;
+          for (let y = 0.6; y < clear + 0.86; y += 0.69)
+            span(q(side * (radius + 0.74), y), q(side * end, y), '#a49984', 0.019);
         }
-        if(!v) board('hope','希望门', q(2.18*s,11.57),q(-2.18*s,11.57),1.56,'#d3c6b1','#f6be45',true);
+        if (!v)
+          board('hope', '希望门', q(2.18 * s, 11.57), q(-2.18 * s, 11.57), 1.56, '#d3c6b1', '#f6be45', true);
       }
-      const off = v ? Math.sign(v)*.765 : 0, half = v ? 3.685 : 5.63;
-      surface('hope','#958f82',[-1,1].flatMap(s=>[at(g(2.11*s,v+off-half*s),deck+top+.01),at(g(2.11*s,v+off+half*s),deck+top+.01)]));
-      const end = v ? 9 : 18, width = v ? 1.67 : 3.87;
-      for(const sign of [-1,1]) {
-        G('#f5c04a',(end+2.4)/2,.081,v+sign*width,end-2.4,.014,.095);
-        for(let start=2.4-2*width;start<end;start+=2.05){
-          const a=Math.max(start,2.4), b=Math.min(start+2*width,end);
-          const mark=u=>at(g(u,v+sign*(u-start-width)),deck+.09);
-          if(b>a)span(mark(a),mark(b),'#f6c555',.08,.016);
+      const off = v ? Math.sign(v) * 0.765 : 0,
+        half = v ? 3.685 : 5.63;
+      surface(
+        'hope',
+        '#958f82',
+        [-1, 1].flatMap((s) => [
+          at(g(2.11 * s, v + off - half * s), deck + top + 0.01),
+          at(g(2.11 * s, v + off + half * s), deck + top + 0.01),
+        ]),
+      );
+      const end = v ? 9 : 18,
+        width = v ? 1.67 : 3.87;
+      for (const sign of [-1, 1]) {
+        G('#f5c04a', (end + 2.4) / 2, 0.081, v + sign * width, end - 2.4, 0.014, 0.095);
+        for (let start = 2.4 - 2 * width; start < end; start += 2.05) {
+          const a = Math.max(start, 2.4),
+            b = Math.min(start + 2 * width, end);
+          const mark = (u) => at(g(u, v + sign * (u - start - width)), deck + 0.09);
+          if (b > a) span(mark(a), mark(b), '#f6c555', 0.08, 0.016);
         }
       }
     }
-    for(const s of [-1,1]) {
-      G('#d3c6b1',0,11.96,6.19*s,4.21,3.08,1.12);
-      G('#c3b69e',0,1.04,17*s,2,2.3,8);
-      for(let j=0;j<8;j++) {
-        const [px,pz]=g(1.6,(13.6+j)*s);
-        instance(ballG,plain,'#497340',px,deck+.61,pz,.91,.8,.72);
+    for (const s of [-1, 1]) {
+      G('#d3c6b1', 0, 11.96, 6.19 * s, 4.21, 3.08, 1.12);
+      G('#c3b69e', 0, 1.04, 17 * s, 2, 2.3, 8);
+      for (let j = 0; j < 8; j++) {
+        const [px, pz] = g(1.6, (13.6 + j) * s);
+        instance(ballG, plain, '#497340', px, deck + 0.61, pz, 0.91, 0.8, 0.72);
       }
-      const [px,pz]=g(7,12.7*s);
-      cylinder('#e7edf0',px,deck+4.1,pz,.116,8.2);
-      for (let j=0;j<5;j++) {
-        const a=j*PI*.4, u=7+.85*Math.cos(a), v=s*12.7+.85*Math.sin(a);
-        span(at(g(7,s*12.7),deck+7.25),at(g(u,v),deck+8.45),'#d2dee3',.088);
-        G('#ffedb4',u,8.51,v,.34,.42,.34,warm);
-        cylinder('#35769f',px,deck+6.94+j*.12,pz,.145,.06);
+      const [px, pz] = g(7, 12.7 * s);
+      cylinder('#e7edf0', px, deck + 4.1, pz, 0.116, 8.2);
+      for (let j = 0; j < 5; j++) {
+        const a = j * PI * 0.4,
+          u = 7 + 0.85 * Math.cos(a),
+          v = s * 12.7 + 0.85 * Math.sin(a);
+        span(at(g(7, s * 12.7), deck + 7.25), at(g(u, v), deck + 8.45), '#d2dee3', 0.088);
+        G('#ffedb4', u, 8.51, v, 0.34, 0.42, 0.34, warm);
+        cylinder('#35769f', px, deck + 6.94 + j * 0.12, pz, 0.145, 0.06);
       }
     }
-    G('#733732',1.03,1.35,-16.95,.12,1.43,7.73);
-    board('hope','湖南理工大学',at(g(1.12,-13.12),deck+1.33),at(g(1.12,-20.78),deck+1.33),.72,'#89352b','#f6ce74',true);
-    board('hope','南湖学院',at(g(1.12,-14.4),deck+.67),at(g(1.12,-19.5),deck+.67),.65,'#89352b','#f6ce74',true);
+    G('#733732', 1.03, 1.35, -16.95, 0.12, 1.43, 7.73);
+    board(
+      'hope',
+      '湖南理工大学',
+      at(g(1.12, -13.12), deck + 1.33),
+      at(g(1.12, -20.78), deck + 1.33),
+      0.72,
+      '#89352b',
+      '#f6ce74',
+      true,
+    );
+    board(
+      'hope',
+      '南湖学院',
+      at(g(1.12, -14.4), deck + 0.67),
+      at(g(1.12, -19.5), deck + 0.67),
+      0.65,
+      '#89352b',
+      '#f6ce74',
+      true,
+    );
     topByPlace.cross = deck + 1.2;
     topByPlace.hope = deck + 13.5;
   }
   // North court. Follow the surveyed wing corners; the centre portico faces the bridge.
   {
-    const id='north', base=13.1, a=-.21, f=local(648,-717,a), F=blockAt(648,-717,a,base),
-      pt=(x,v,h)=>at(f(x,v),base+h), ivory='#ecebe2', navy='#305875';
-    for (const [key,, ,style,p] of D.buildings) {
-      if(key!==id || style!=='northMain') continue;
-      roof(id,p,base+18.87,'#9fa8a3');
-      for(let i=0;i<p.length;i++) {
-        const b=p[i], c=p[(i+1)%p.length], len=Math.hypot(c[0]-b[0],c[1]-b[1]),
-          side=local(...b,Math.atan2(c[1]-b[1],c[0]-b[0])),
-          q=(u,y,v=0)=>at(side(u,v),base+y);
-        surface(id,ivory,[q(0,-1),q(len,-1),q(len,18.87),q(0,18.87)]);
-        span(q(0,18.92),q(len,18.92),ivory,.49,.43);
-        if (len<4) continue;
-        for(let j=0;j<5;j++) {
-          const h=1+j*3.57, w=len-.97, n=Math.ceil(w/1.55);
-          span(q(.46,h+.99,-.07),q(len-.46,h+.99,-.07),navy,.12,2.03);
-          span(q(0,h-.03,-.2),q(len,h-.03,-.2),white,.59,.24);
-          span(q(.46,h+1.56,-.16),q(len-.46,h+1.56,-.16),'#a1bbbf',.06,.08);
-          for(let k=0;k<=n;k++) span(q(.47+w*k/n,h,-.18),q(.47+w*k/n,h+2,-.18),aluminium,k%3?.071:.2);
+    const id = 'north',
+      base = 13.1,
+      a = -0.21,
+      f = local(648, -717, a),
+      F = blockAt(648, -717, a, base),
+      pt = (x, v, h) => at(f(x, v), base + h),
+      ivory = '#ecebe2',
+      navy = '#305875';
+    for (const [key, , , style, p] of D.buildings) {
+      if (key !== id || style !== 'northMain') continue;
+      roof(id, p, base + 18.87, '#9fa8a3');
+      for (let i = 0; i < p.length; i++) {
+        const b = p[i],
+          c = p[(i + 1) % p.length],
+          len = Math.hypot(c[0] - b[0], c[1] - b[1]),
+          side = local(...b, Math.atan2(c[1] - b[1], c[0] - b[0])),
+          q = (u, y, v = 0) => at(side(u, v), base + y);
+        surface(id, ivory, [q(0, -1), q(len, -1), q(len, 18.87), q(0, 18.87)]);
+        span(q(0, 18.92), q(len, 18.92), ivory, 0.49, 0.43);
+        if (len < 4) continue;
+        for (let j = 0; j < 5; j++) {
+          const h = 1 + j * 3.57,
+            w = len - 0.97,
+            n = Math.ceil(w / 1.55);
+          span(q(0.46, h + 0.99, -0.07), q(len - 0.46, h + 0.99, -0.07), navy, 0.12, 2.03);
+          span(q(0, h - 0.03, -0.2), q(len, h - 0.03, -0.2), white, 0.59, 0.24);
+          span(q(0.46, h + 1.56, -0.16), q(len - 0.46, h + 1.56, -0.16), '#a1bbbf', 0.06, 0.08);
+          for (let k = 0; k <= n; k++)
+            span(
+              q(0.47 + (w * k) / n, h, -0.18),
+              q(0.47 + (w * k) / n, h + 2, -0.18),
+              aluminium,
+              k % 3 ? 0.071 : 0.2,
+            );
         }
       }
     }
-    F('#225070',-8.42,10,0,2.6,20,13.65,glass);
-    for(let v=-6;v<=6;v+=1.2) F('#7097a9',-9.78,10,v,.14,20,.068);
-    for(let j=1;j<=11;j++) F('#729ba9',-9.79,j*1.74,0,.12,.094,13.6);
-    for(const s of [-1,1]) {
-      F(ivory,-8.42,11,s*9.92,6.1,22,6.5);
-      F(navy,-11.51,9.65,s*9.92,.16,17.31,1.45,glass);
-      for(let j=0;j<4;j++) F(white,-8.42,20.38+j*.87,s*9.92,7.32,.39,7.85);
-      for(let j=0;j<5;j++) F(white,-11.69,1.21+j*3.55,s*9.92,.34,.21,4.45);
+    F('#225070', -8.42, 10, 0, 2.6, 20, 13.65, glass);
+    for (let v = -6; v <= 6; v += 1.2) F('#7097a9', -9.78, 10, v, 0.14, 20, 0.068);
+    for (let j = 1; j <= 11; j++) F('#729ba9', -9.79, j * 1.74, 0, 0.12, 0.094, 13.6);
+    for (const s of [-1, 1]) {
+      F(ivory, -8.42, 11, s * 9.92, 6.1, 22, 6.5);
+      F(navy, -11.51, 9.65, s * 9.92, 0.16, 17.31, 1.45, glass);
+      for (let j = 0; j < 4; j++) F(white, -8.42, 20.38 + j * 0.87, s * 9.92, 7.32, 0.39, 7.85);
+      for (let j = 0; j < 5; j++) F(white, -11.69, 1.21 + j * 3.55, s * 9.92, 0.34, 0.21, 4.45);
     }
-    const front=(t,y)=>pt(-10.2-6.26*Math.cos(t),10.2*Math.sin(t),y);
-    for(const h of [3.96,7.82]) {
-      const loop=[];
-      for(let i=0;i<=32;i++) {
-        const t=PI*(i/32-.5), b=front(t,h);
-        loop.push([b[0],b[2]]);
-        if(i) {
-          span(front(t-PI/32,h),b,ivory,.54,.76);
-          span(front(t-PI/32,h+.38),front(t,h+.38),'#a19e91',.64,.1);
+    const front = (t, y) => pt(-10.2 - 6.26 * Math.cos(t), 10.2 * Math.sin(t), y);
+    for (const h of [3.96, 7.82]) {
+      const loop = [];
+      for (let i = 0; i <= 32; i++) {
+        const t = PI * (i / 32 - 0.5),
+          b = front(t, h);
+        loop.push([b[0], b[2]]);
+        if (i) {
+          span(front(t - PI / 32, h), b, ivory, 0.54, 0.76);
+          span(front(t - PI / 32, h + 0.38), front(t, h + 0.38), '#a19e91', 0.64, 0.1);
         }
-        if(i%4===2) cylinder(ivory,b[0],base+h/2,b[2],.34,h);
+        if (i % 4 === 2) cylinder(ivory, b[0], base + h / 2, b[2], 0.34, h);
       }
-      roof(id,loop,base+h+.34,'#aaa99c');
+      roof(id, loop, base + h + 0.34, '#aaa99c');
     }
-    for (const s of [-1,1]) for(let j=0;j<12;j++) {
-      const [x,z]=f(-17-j*1.26,s*12);
-      instance(ballG,plain,'#537b41',x,base+.63,z,1,.84,.95);
-    }
-    F('#6c382f',-24.5,.86,0,1.02,1.78,10.23);
-    board(id,'湖南理工大学',pt(-25.04,-5, .36),pt(-25.04,5,.36),1.24,'#71372b','#f3cc69',true);
-    const [x,z]=f(-22,0);
-    cylinder(aluminium,x,base+8,z,.081,16);
-    F('#c52627',-22,15.21,1.39,.062,1.61,2.77);
-    topByPlace.north=base+23.3;
+    for (const s of [-1, 1])
+      for (let j = 0; j < 12; j++) {
+        const [x, z] = f(-17 - j * 1.26, s * 12);
+        instance(ballG, plain, '#537b41', x, base + 0.63, z, 1, 0.84, 0.95);
+      }
+    F('#6c382f', -24.5, 0.86, 0, 1.02, 1.78, 10.23);
+    board(id, '湖南理工大学', pt(-25.04, -5, 0.36), pt(-25.04, 5, 0.36), 1.24, '#71372b', '#f3cc69', true);
+    const [x, z] = f(-22, 0);
+    cylinder(aluminium, x, base + 8, z, 0.081, 16);
+    F('#c52627', -22, 15.21, 1.39, 0.062, 1.61, 2.77);
+    topByPlace.north = base + 23.3;
   }
   const circular = (x, z) => (r, a) => [x + Math.cos(a) * r, z + Math.sin(a) * r];
   // The flower disc really sits above the lake, separated from the seating by open water.
   {
     const id = 'stage',
       f = circular(346, -266),
-      arc = (c, r, s, y, h = y, a = -124, b = 4, n = 64) =>
-        sector(id, c, f, r, s, a * DEG, b * DEG, y, h, n);
+      arc = (c, r, s, y, h = y, a = -124, b = 4, n = 64) => sector(id, c, f, r, s, a * DEG, b * DEG, y, h, n);
     const y = 1.45;
     arc('#ae9481', 9, 9, 0.28, y, 0, 360);
     arc('#e7c7b4', 0, 9, y, y, 0, 360);
@@ -670,11 +781,7 @@ function buildPrecincts() {
         wave = Math.sin(PI * t),
         peaks = Math.sin(2 * PI * t) ** 4;
       const h =
-        7.78 +
-        5.18 * wave +
-        4.27 * peaks * v +
-        0.62 * Math.cos(t * PI * 4) * (1 - v) -
-        Math.sin(PI * v) * 1.24;
+        7.78 + 5.18 * wave + 4.27 * peaks * v + 0.62 * Math.cos(t * PI * 4) * (1 - v) - Math.sin(PI * v) * 1.24;
       return at(f(15.8 + v * 10.53 + 1.75 * Math.sin(PI * 3 * t) * (1 - v), a), h);
     }
     for (let i = 0; i < 56; i++) {
@@ -722,8 +829,7 @@ function buildPrecincts() {
     for (const s of [-1, 1]) {
       for (let i = 0; i < 10; i++)
         box('#d8d7cf', 481 + i * 0.673, 2.3 - i * 0.145, -132 + s * 6.39, 0.69, 0.32, 2.4);
-      for (const i of [0, 1, 2, 3])
-        box('#cdc8be', 478.46, 2.58, -132 + s * (2.7 + i * 0.8), 0.96, 0.38, 0.69);
+      for (const i of [0, 1, 2, 3]) box('#cdc8be', 478.46, 2.58, -132 + s * (2.7 + i * 0.8), 0.96, 0.38, 0.69);
     }
     topByPlace.island = 3.35;
     for (const a of [0, PI / 2, PI, 1.5 * PI]) {

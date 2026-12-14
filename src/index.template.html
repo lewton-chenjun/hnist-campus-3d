@@ -23,7 +23,9 @@
 <div class="finderGroup"><label id="zoomLabel"><input type="range" aria-label="视野角度" min="18" max="78" step="1" id="lens"><output id="degrees" for="lens"></output></label><button id="capture" data-i="camera">拍照</button></div>
 </div>
 </section>
-<div id="notice" hidden></div>
+<button type="button" class="card" id="aboutCampus" aria-haspopup="dialog" title="关于项目、下载离线版与反馈">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>离线版<span>与说明</span></button>
+<div id="notice"  hidden></div>
 <dialog id="modal"></dialog>
 <div id="load"><strong>湖南理工大学</strong><span>正在载入校园模型…</span><progress></progress></div>
 <script>window.addEventListener('error',function(e){const t=document.querySelector('#load');if(!t.hidden){t.querySelector('span').textContent='加载失败，请尝试使用启用硬件加速的新版 Edge 或 Chrome。 '+e.message;t.querySelector('progress').hidden=true}})</script>

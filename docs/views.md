@@ -4,7 +4,7 @@
 
 | 区域 | 希望核对的细节 |
 | --- | --- |
-| 南院 20 号学生公寓旁 | 21、22、23 号楼的正立面、入口、楼号和电梯外观 |
+| [南院 20 号学生公寓旁](https://lewton-chenjun.github.io/hnist-campus-3d/?camera=s21) | 21、22、23 号楼的正立面、入口、楼号和电梯外观 |
 | [希望门](https://lewton-chenjun.github.io/hnist-campus-3d/?camera=hope) | 门内外道路和食堂侧尽端 |
 | [图书馆前广场](https://lewton-chenjun.github.io/hnist-campus-3d/?camera=forecourt) | 旗台、台阶和停车场边缘 |
 | [东南角](https://lewton-chenjun.github.io/hnist-campus-3d/?camera=island) | 栈道与亲水露台衔接 |
