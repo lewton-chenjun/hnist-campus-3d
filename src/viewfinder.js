@@ -111,7 +111,7 @@ function updateWeatherChoices() {
     btn.setAttribute('aria-pressed', String(active));
   }
   const btn = $('#motion');
-  btn.innerHTML = `${icon(motion ? 'pause' : 'play')}${motion ? '暂停' : '恢复'}人车与天气动画`;
+  btn.innerHTML = `${icon(motion ? 'pause' : 'play')}${motion ? '暂停' : '恢复'}人车、树木与天气动画`;
   btn.setAttribute('aria-pressed', String(motion));
 }
 $('#weather').onclick = () => {

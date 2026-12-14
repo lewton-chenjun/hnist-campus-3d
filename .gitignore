@@ -25,6 +25,7 @@
 /tools/*
 !/tools/build.cjs
 !/tools/check.cjs
+!/tools/wind-check.cjs
 !/tools/offline.py
 !/tools/preview.cjs
 /docs/*

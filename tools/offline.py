@@ -10,7 +10,7 @@ chdir(root)
 for task in ("build","check"):
     subprocess.run(["node", "tools/"+task+".cjs"], check=True)
 
-files="""index.html README.md package.json tools/build.cjs tools/check.cjs tools/offline.py
+files="""index.html README.md package.json tools/build.cjs tools/check.cjs tools/offline.py tools/wind-check.cjs
 src/index.template.html src/style.css src/data/display.json src/vendor/three.min.js
 src/vendor/REFERENCE-LICENSE.txt src/vendor/THREE-LICENSE.txt
 docs/views.md docs/preview.jpg docs/apartments.jpg docs/willow.jpg docs/trees.jpg""".split()

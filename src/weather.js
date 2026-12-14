@@ -35,7 +35,7 @@ function createWeather() {
   const visited = new Set();
   scene.traverse((o) => {
     const mat = o.material;
-    if (!mat?.isMeshLambertMaterial || visited.has(mat) || mat === landMat || mat === glass || mat.map)
+    if (!mat?.isMeshLambertMaterial || mat.userData.ownsSeasonShader || visited.has(mat) || mat === landMat || mat === glass || mat.map)
       return;
     visited.add(mat);
     mat.onBeforeCompile = (shader) => {

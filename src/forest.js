@@ -62,6 +62,8 @@ function buildForest() {
   // Root, fork and leaf tip flex by different amounts in the same travelling gust.
   function material(wood) {
     const m = lambert(wood ? '#795e48' : 0xffffff, { vertexColors: !wood, side: T.DoubleSide });
+    // The forest combines snow and wind itself. Keep the generic snow hook off it.
+    m.userData.ownsSeasonShader = true;
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { breeze: air.wind, treeTime: air.clock, treeSeason: seasonValue });
       shader.vertexShader =
@@ -69,14 +71,32 @@ function buildForest() {
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
-        float p=treeTime*1.73+dot(instanceMatrix[3].xz,vec2(.098,.058));
-        float gust=sin(p)+.34*sin(p*1.81+position.y*.4);
-        float compliance=max(0.,position.y-.58);
-        float hang=mobility.x;
-        float flex=sin(p*1.46+position.x*2.+position.z*1.8);
-        transformed.x+=breeze*(compliance*compliance*.016*(gust+.35)+hang*.153*flex);
-        transformed.z+=breeze*(.025*compliance*sin(p*1.2)+.067*hang*gust);
-        transformed.y+=mobility.y*(.007+breeze*.019)*sin(p*3.26+position.z*15.+position.x*7.);
+        // Phase travels across the ground in the same direction as wind-borne leaves.
+        vec2 axis=vec2(.982,.189);
+        vec2 origin=instanceMatrix[3].xz;
+        float along=dot(origin,axis);
+        float across=dot(origin,vec2(-axis.y,axis.x));
+        float delay=treeTime-.071*along;
+        float phase=delay*1.87+.24*sin(.16*across)+.18*sin(.45*along);
+        float pulse=.5+.5*sin(delay*.91+.18*sin(.04*across));
+        float gust=.52+.47*pulse+(.28+.28*pulse)*sin(phase)+.115*sin(phase*1.78+.46);
+        float strength=breeze/1.48;
+        float h=max(0.,position.y-.12);
+        float tail=mobility.x;
+        float blade=mobility.y;
+        float twist=position.x*2.17+position.z*1.63;
+        float ripple=sin(phase*2.18+twist+.74*h-1.8*tail);
+        float skirt=tail*(.55*gust+.14*ripple+.06*sin(phase*3.2+twist));
+        float bend=h*h*.047*gust + .048*min(h,1.)*length(position.xz)*ripple;
+        float flap=sin(phase*5.22+twist*5.4+2.75*position.y);
+        float front=strength*(bend+skirt+.019*blade*flap);
+        float lateral=strength*(.030*h*sin(phase*1.31)+.108*tail*ripple+.012*blade*flap);
+        // Each mesh has a random yaw. Undo it so neighbouring trees bend downwind together.
+        vec2 windWorld=axis*front+vec2(-axis.y,axis.x)*lateral;
+        vec2 xBasis=normalize(instanceMatrix[0].xz);
+        transformed.xz+=vec2(dot(xBasis,windWorld),dot(vec2(-xBasis.y,xBasis.x),windWorld));
+        transformed.y+=strength*strength*(.22*tail*gust*gust-.004*h*h*h*gust*gust)
+                     +blade*(.003+strength*.031)*flap;
         vein=midrib;leafPosition=position*vec3(6.,8.,6.)+vec3(instanceMatrix[3].x*.21,0.,instanceMatrix[3].z*.17);
         frost=smoothstep(.1,.68,normal.y+.09*position.y);`,
         );
@@ -208,7 +228,10 @@ function buildForest() {
       }
     }
     const tip = pine ? 3.5 : fan ? 3.22 : 2.74;
-    let trunk = new V(0, -0.26, 0);
+    // Pin the buried section and the exposed collar. Without this extra ring
+    // the first moving trunk segment also displaces pixels at soil level.
+    let trunk = new V(0, 0.11, 0);
+    limb(new V(0, -0.26, 0), trunk, .118, .108);
     for (let k = 1; k <= 4; k++) {
       let t = k / 4,
         to = vec(k, 0.057 * t, 0.13 + tip * t * 0.86);
@@ -218,7 +241,7 @@ function buildForest() {
     if (lod)
       for (let j = 0; j < 5; j++) {
         const angle = j * 2.399 + kind;
-        limb(vec(angle, 0.013, 0.26), vec(angle, 0.23, -0.04), 0.048, 0.025);
+        limb(vec(angle, 0.013, 0.11), vec(angle, 0.23, -0.04), 0.048, 0.025);
       }
     const count = pine ? 21 : 15;
     const nodes = Array.from({ length: count }, (_, j) => {
@@ -288,10 +311,10 @@ function buildForest() {
               from = (q - 1) / segments;
             const p = head.clone().add(vec(theta, 0.24 * Math.sin(Math.sqrt(t) * PI * 0.74), -t * fall));
             limb(prev, p, 0.005, 0.003, from * from, t * t);
-            if (!lod) blade(prev, theta + q * 1.7, -0.94, 0.76, 0.14, tone, t * t);
+            if (!lod) blade(prev, theta + q * 1.7, -0.94, 0.76, 0.14, tone, from * from);
             else
               for (let m = 0; m < (close ? 4 : 2); m++) {
-                const pt = prev.clone().lerp(p, random());
+                const fraction = random(), pt = prev.clone().lerp(p, fraction);
                 blade(
                   pt,
                   theta + (m % 2 ? 1 : -1) * (1.3 + random()),
@@ -299,7 +322,7 @@ function buildForest() {
                   mid ? 0.215 : 0.1 + random() * 0.109,
                   mid ? 0.026 : 0.012 + random() * 0.011,
                   tone * (1.23 - t * 0.27),
-                  t * t,
+                  from * from + (t * t - from * from) * fraction,
                   close && m === 0,
                 );
               }

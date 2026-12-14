@@ -20,6 +20,12 @@
 
 在线页面左上角点「离线版与说明」即可下载。单文件版只需要一个 HTML，完整版解压后打开 `index.html`，还可单独浏览照片、阅读文档或修改源码。两个版本均可在无网络环境下使用搜索、模拟路线、四季与取景功能。外部全景与提交反馈需要联网。
 
+## 风过柳岸
+
+[体验南湖大风](https://lewton-chenjun.github.io/hnist-campus-3d/?camera=315,5.8,3,337,6.7,9&season=summer&weather=wind&motion=1&time=09%3A40) · [秋日公寓区](https://lewton-chenjun.github.io/hnist-campus-3d/?camera=s21&season=autumn&weather=wind&motion=1)
+
+在天气菜单选择「大风」，或在「取景」里选择「南湖柳岸」和「大风」。风沿湖岸向前推进，树梢、柳条和叶尖会分层摆动。晴天为微风，雨天风力居中。冬季保留落叶树的枝干和常绿树的积雪。若动画已暂停或系统偏好减少动态效果，可在天气菜单中恢复动画。
+
 ## 漫游与取景
 
 点击建筑或按 `/` 搜索地点。鸟瞰模式下拖动旋转，滚轮缩放。按 `WASD` 步行或飞行。右上角可以调节四季、天气与北京时间。打开「取景」可选择机位、保存 PNG 或复制当前视角链接。
@@ -37,6 +43,8 @@
 使用 Node.js 18 或以上版本运行 `node tools/build.cjs` 和 `node tools/check.cjs`。无需安装 npm 依赖。公开版仅提供用于渲染的场景数据，建筑、道路和高程均为示意。站点由 `gh-pages` 分支发布。
 
 构建后可用 Python 3.9 或以上版本运行 `python tools/offline.py` 生成离线包。
+
+如需测试树木风动，可在已安装 Edge 和 Playwright Core 的环境下执行 `node tools/wind-check.cjs`。测试只绘制树干和树冠，比较不同风力下的帧差，另检查根部、暂停和冬季落叶。
 
 ## 致谢
 
