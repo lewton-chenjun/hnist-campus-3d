@@ -1,0 +1,18 @@
+name: 湖理校园校对
+description: 反馈穿模、漏楼、道路偏差，或补充公开机位照片
+title: "[校对] "
+body:
+  - type: input
+    id: place
+    attributes:
+      label: 地点或楼号
+      placeholder: 例如南院 21 号学生公寓
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 模型与现场有什么不同？
+      description: 可以附取景链接、截图、拍摄年月和朝向。请勿上传内部图纸或个人信息，照片请先处理人脸、车牌与定位。
+    validations:
+      required: true

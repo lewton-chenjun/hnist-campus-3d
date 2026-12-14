@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#106558"><title>湖南理工大学 · 三维校园导览</title><style>/*CSS*/</style></head>
+<body>
+<canvas id="world" aria-label="校园三维模型，可拖动旋转视角，滚轮缩放"></canvas>
+<div id="pins"></div>
+<header class="card"><button id="brand" title="回到南院全景"><svg viewBox="0 0 44 44" class="crest" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 31V12L24 6l14 5v20M12 31V16l12-4 9 3v16M24 12v19M16 18v12m4-13v13m9-12v12M5 35q8-4 17 0t17 0M6 39q7-4 16 0t16 0"/></svg><span>湖南理工大学<small>三维校园导览</small></span></button><i class="divider"></i><button id="search" data-i="search">搜索地点<kbd>/</kbd></button></header>
+<div class="tools"><div class="card row"><button id="day" title="切换昼夜" data-i="sun"></button><button id="seasons" title="切换季节" data-i="leaf">夏季</button><button id="weather" title="天气、时段与动态" aria-controls="options" data-i="cloud">晴天</button></div><div class="card row"><button data-i="layers" id="layers" title="地图图层"></button><button data-i="focus" id="frameView" title="取景与拍照">取景</button><button data-i="camera" id="shot" title="保存模型截图"></button><button data-i="expand" id="screen" title="全屏"></button><button data-i="help" id="help" title="项目说明、离线下载与纠错"></button></div></div>
+<div class="card floating" id="options" hidden></div>
+<aside class="card" hidden id="panel"></aside>
+<div class="card" id="inset"><canvas width="400" height="304" id="map" title="点击地图定位"></canvas><button id="region"><span id="regName">南院</span><span data-i="up"></span></button></div>
+<div class="card floating" hidden id="regions"></div>
+<div id="right"><button id="compass" class="card" title="北向朝上"><b>北</b><svg viewBox="0 0 38 38"><path fill="#dd624c" d="M19 1l6 18-6-3-6 3Z"/><path fill="#93a8a6" d="M19 37l6-18-6 3-6-3Z"/></svg></button><div class="card stack"><button data-i="home" id="home" title="回到初始视角"></button><button data-i="plus" id="plus" title="拉近"></button><button data-i="minus" id="minus" title="拉远"></button></div></div>
+<div class="center"><div class="card" id="hint" hidden></div><nav class="card"><button data-i="orbit" data-mode="orbit" class="active">鸟瞰</button><button data-i="walk" data-mode="walk">步行</button><button data-i="fly" data-mode="fly">飞行</button><i class="divider"></i><button data-i="play" data-mode="tour">自动游览</button><button data-i="route" id="navigate">导航</button></nav></div>
+<div id="stick" hidden><i></i></div><div id="lift" hidden><button class="card" data-i="up" data-key="Space" title="上升"></button><button class="card" data-i="down" data-key="KeyC" title="下降"></button></div>
+<section id="finder" hidden aria-label="取景模式">
+<div id="crop"><div id="thirds"></div></div>
+<div class="finderTop">
+<div class="finderBar"><select id="sceneChoice" aria-label="取景机位"></select><select id="ratioChoice" aria-label="画幅比例"></select></div>
+<div class="finderBar"><button id="gridToggle" aria-pressed="true" data-i="grid" title="九宫格"></button><button id="copyFrame" data-i="link" title="复制取景链接"></button><button id="exitFrame" data-i="close" title="退出取景"></button></div>
+</div>
+<div id="finderBottom" class="finderBar">
+<div class="finderGroup"><select id="frameSeason" aria-label="取景季节"></select><select id="frameTime" aria-label="取景时段"></select><select id="frameWeather" aria-label="取景天气"></select><button id="freeze" title="暂停动态"></button></div>
+<div class="finderGroup"><label id="zoomLabel"><input type="range" aria-label="视野角度" min="18" max="78" step="1" id="lens"><output id="degrees" for="lens"></output></label><button id="capture" data-i="camera">拍照</button></div>
+</div>
+</section>
+<div id="notice" hidden></div>
+<dialog id="modal"></dialog>
+<div id="load"><strong>湖南理工大学</strong><span>正在载入校园模型…</span><progress></progress></div>
+<script>window.addEventListener('error',function(e){const t=document.querySelector('#load');if(!t.hidden){t.querySelector('span').textContent='加载失败，请尝试使用启用硬件加速的新版 Edge 或 Chrome。 '+e.message;t.querySelector('progress').hidden=true}})</script>
+<script>/*THREE*/</script><script>/*DATA*/</script><script>/*SCENE*/
+/*APP*/</script></body></html>
+

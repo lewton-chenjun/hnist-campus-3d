@@ -1,0 +1,12 @@
+{
+  "name": "hnist-campus-3d",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node tools/check.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
